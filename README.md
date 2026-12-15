@@ -100,3 +100,34 @@ streamlit run app.py
 
 ---
 
+
+## LaptopIQ React app (no Streamlit)
+
+The frontend is React + TypeScript; FastAPI reuses the checked-in `pipe.pkl`
+and `df.csv`. Only load model artifacts you trust. The estimate is in INR.
+Comparables come from the saved dataset and are not live retail offers. The
+new app has no shopping API keys and makes no third-party requests. The legacy
+Streamlit entry point above has not been changed.
+
+### Run locally
+
+Requires Node 20.19+ or 22.12+ and Python 3.11+.
+
+```sh
+python -m venv .venv
+# Activate .venv, or use its Python executable below.
+python -m pip install -r backend/requirements.txt
+npm --prefix frontend ci
+npm --prefix frontend run build
+python -m uvicorn backend.main:app --port 8000
+```
+
+Open http://127.0.0.1:8000. For frontend hot reload, start FastAPI as above,
+then run `npm --prefix frontend run dev` and open the URL Vite prints.
+
+### Verify
+
+With FastAPI running, run `python backend/smoke_test.py`. This checks options,
+real model inference, dataset comparables, and rejection of invalid inputs.
+To deploy as one service, build the frontend first, install the Python
+requirements, and run Uvicorn with `--host 0.0.0.0 --port "$PORT"`.
